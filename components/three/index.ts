@@ -4,4 +4,5 @@
  */
 
 export { SceneCanvas } from './SceneCanvas';
+export { StadiumCanvas } from './StadiumCanvas';
 export { ZoneMesh } from './ZoneMesh';

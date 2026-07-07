@@ -58,11 +58,7 @@ export interface SensorReading {
 }
 
 export type SensorType =
-  | 'crowd_density'
-  | 'temperature'
-  | 'humidity'
-  | 'noise_level'
-  | 'air_quality';
+  'crowd_density' | 'temperature' | 'humidity' | 'noise_level' | 'air_quality';
 
 export interface AlertEvent {
   id: string;
@@ -94,4 +90,21 @@ export interface PaginatedResponse<T> {
   page: number;
   pageSize: number;
   hasNextPage: boolean;
+}
+
+// ─── Chat Types ───────────────────────────────────────────────────────────────
+
+export type ChatIntent = 'navigation' | 'crowd' | 'accessibility' | 'sustainability';
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  intent?: ChatIntent;
+}
+
+export interface ApiChatResponse {
+  intent: ChatIntent;
+  reply: string;
+  targetCoords: [number, number, number];
 }
