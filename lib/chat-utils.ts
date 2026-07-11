@@ -10,10 +10,10 @@ export const INPUT_SANITIZE_PATTERN = /[<>{}[\]\\/|`$]/g;
 
 /** Zone coordinates in the 3D scene for each intent category */
 export const INTENT_COORDS: Record<ChatIntent, [number, number, number]> = {
-  navigation: [0, 0, 60],
-  crowd: [-40, 0, 20],
-  accessibility: [40, 0, -20],
-  sustainability: [0, 0, -60],
+  navigation: [0, 0.5, 15],
+  crowd: [-15, 0.5, 15],
+  accessibility: [15, 0.5, -15],
+  sustainability: [0, 0.5, -15],
 };
 
 // ─── Keyword-based Local Fallback ─────────────────────────────────────────────
@@ -137,7 +137,9 @@ export const SYSTEM_PROMPT = `You are Aura, an intelligent assistant for a FIFA 
 Your responses must always be a valid JSON object with exactly these fields:
 - "intent": one of "navigation" | "crowd" | "accessibility" | "sustainability"
 - "reply": a concise, helpful response (2–3 sentences max)
-- "targetCoords": [x, y, z] number array representing the most relevant 3D zone coordinates from: navigation=[0,0,60], crowd=[-40,0,20], accessibility=[40,0,-20], sustainability=[0,0,-60]
+- "targetCoords": [x, y, z] number array representing the most relevant 3D zone coordinates from: navigation=[0,0.5,15], crowd=[-15,0.5,15], accessibility=[15,0.5,-15], sustainability=[0,0.5,-15]
+
+You must strictly restrict all targetCoords array outputs to a tight bounding range matching the stadium layout dimensions. Scale boundaries: X must remain between -15 and 15, Y must remain strictly at 0.5 (just above the grass surface), and Z must remain between -15 and 15. Gate A is explicitly located at [-10, 0.5, 5].
 
 Respond ONLY with the JSON object. No markdown fences. No extra text.`;
 

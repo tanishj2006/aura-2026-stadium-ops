@@ -14,6 +14,7 @@ const SDK_SYSTEM_INSTRUCTION =
   '{ "intent": "navigation"|"crowd"|"accessibility"|"sustainability"|"general", ' +
   '"reply": "string context-aware response", ' +
   '"targetCoords": [number, number, number] }. ' +
+  'You must strictly restrict all targetCoords array outputs to a tight bounding range matching the stadium layout dimensions. Scale boundaries: X must remain between -15 and 15, Y must remain strictly at 0.5 (just above the grass surface), and Z must remain between -15 and 15. Gate A is explicitly located at [-10, 0.5, 5]. ' +
   'No markdown fences. No extra text. Just the JSON object.';
 
 // ─── Gemini SDK integration ────────────────────────────────────────────────────

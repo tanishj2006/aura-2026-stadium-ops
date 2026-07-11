@@ -420,6 +420,13 @@ interface StadiumCanvasProps {
 }
 
 export function StadiumCanvas({ targetCoords }: StadiumCanvasProps) {
+  // Clamp incoming values to prevent structural clipping or glitched camera interpolations
+  const clampedCoords: [number, number, number] = [
+    Math.max(-15, Math.min(15, targetCoords[0])),
+    0.5,
+    Math.max(-15, Math.min(15, targetCoords[2])),
+  ];
+
   return (
     <Canvas
       shadows
@@ -438,10 +445,10 @@ export function StadiumCanvas({ targetCoords }: StadiumCanvasProps) {
       <GateIndicators />
 
       {/* Camera Controller */}
-      <CameraController targetCoords={targetCoords} />
+      <CameraController targetCoords={clampedCoords} />
 
       {/* Target Marker */}
-      <HighlightMarker targetCoords={targetCoords} />
+      <HighlightMarker targetCoords={clampedCoords} />
 
       {/* Ground plane outside stadium */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, 0]} receiveShadow>
