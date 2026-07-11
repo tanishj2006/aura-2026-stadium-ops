@@ -66,9 +66,35 @@ async function callGeminiSdk(apiKey: string, message: string): Promise<ChatRespo
   throw new Error('Gemini: failed after all retry attempts');
 }
 
+// ─── Rate Limiter ─────────────────────────────────────────────────────────────
+
+const rateLimitMap = new Map<string, number[]>();
+const RATE_LIMIT = 5;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+
 // ─── Route Handler ────────────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  // 0. Rate Limiting
+  const ip = request.headers.get('x-forwarded-for') ?? request.ip ?? 'unknown';
+  const now = Date.now();
+
+  if (ip !== 'unknown') {
+    const timestamps = rateLimitMap.get(ip) ?? [];
+    const windowStart = now - RATE_LIMIT_WINDOW_MS;
+    const recentTimestamps = timestamps.filter((ts) => ts > windowStart);
+
+    if (recentTimestamps.length >= RATE_LIMIT) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please slow down operational queries.' },
+        { status: 429 },
+      );
+    }
+
+    recentTimestamps.push(now);
+    rateLimitMap.set(ip, recentTimestamps);
+  }
+
   // 1. Parse body
   let body: unknown;
   try {
