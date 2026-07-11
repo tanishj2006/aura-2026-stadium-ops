@@ -67,6 +67,7 @@ export default function DashboardPage() {
           role: 'assistant',
           content: data.reply,
           intent: data.intent,
+          isLive: data.isLive,
         },
       ]);
       setTargetCoords(data.targetCoords);

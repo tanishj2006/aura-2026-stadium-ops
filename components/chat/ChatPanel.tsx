@@ -95,15 +95,28 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
     }
   };
 
+  const lastAssistantMessage = [...messages].reverse().find(m => m.role === 'assistant');
+  const isLive = lastAssistantMessage?.isLive;
+
   return (
     <div className={cn('flex flex-col h-full', className)}>
-      {/* ── Header ─────────────────────────────────────────────────────── */}
       <header className="flex items-center gap-3 px-4 py-3 border-b border-white/10 shrink-0">
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
         <h1 className="text-sm font-semibold text-white/90 tracking-wide">Aura Assistant</h1>
-        <span className="ml-auto text-[10px] font-medium text-white/25 uppercase tracking-widest">
-          FIFA WC 2026
-        </span>
+        
+        <div className="ml-auto flex items-center gap-2">
+          {lastAssistantMessage && (
+            <span className={cn(
+              "text-[9px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider",
+              isLive ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/30" : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+            )}>
+              {isLive ? 'System: Live Gemini 1.5' : 'System: Local Fallback Mode'}
+            </span>
+          )}
+          <span className="text-[10px] font-medium text-white/25 uppercase tracking-widest">
+            FIFA WC 2026
+          </span>
+        </div>
       </header>
 
       {/* ── Message log ────────────────────────────────────────────────── */}
