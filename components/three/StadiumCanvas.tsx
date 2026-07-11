@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useRef } from 'react';
 
-import { OrbitControls, Text, Line } from '@react-three/drei';
+import { OrbitControls, Text } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -379,7 +379,6 @@ function HighlightMarker({ targetCoords }: { targetCoords: [number, number, numb
   const current = useRef(new THREE.Vector3(...targetCoords));
   const markerRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
-  const lineRef = useRef<THREE.Line | null>(null);
 
   useFrame((state, delta) => {
     const target = new THREE.Vector3(...targetCoords);
@@ -388,49 +387,30 @@ function HighlightMarker({ targetCoords }: { targetCoords: [number, number, numb
       markerRef.current.position.copy(current.current);
     }
 
-    // Pulsate scale and opacity
+    // Smoothly pulsating scale and opacity for a high-contrast beacon
     if (meshRef.current) {
-      const pulse = 1 + Math.sin(state.clock.elapsedTime * 6) * 0.25;
+      const wave = (Math.sin(state.clock.elapsedTime * 4) + 1) / 2; // [0, 1]
+      const pulse = 1 + wave * 0.5; // Scale from 1 to 1.5
       meshRef.current.scale.set(pulse, pulse, pulse);
       const material = meshRef.current.material as THREE.MeshStandardMaterial;
-      material.opacity = 0.5 + Math.sin(state.clock.elapsedTime * 6) * 0.5;
-    }
-
-    if (lineRef.current?.material) {
-      const material = lineRef.current.material as unknown as { dashOffset: number };
-      material.dashOffset -= delta * 5;
+      material.opacity = 0.3 + wave * 0.5; // Fade from 0.3 to 0.8
     }
   });
 
   return (
-    <>
-      <group ref={markerRef}>
-        <mesh ref={meshRef} position={[0, 4, 0]}>
-          <sphereGeometry args={[2, 32, 32]} />
-          <meshStandardMaterial
-            color="#00ffff"
-            emissive="#00ffff"
-            emissiveIntensity={2}
-            transparent
-            opacity={0.8}
-          />
-        </mesh>
-        <pointLight color="#00ffff" intensity={3} distance={40} />
-      </group>
-
-      {/* Path Line */}
-      <Line
-        // @ts-expect-error - lineRef is THREE.Line | null but ref expects Line2 | LineSegments2 | null
-        ref={lineRef}
-        points={[[0, 0, 0], targetCoords]}
-        color="#00ffff"
-        lineWidth={3}
-        dashed={true}
-        dashScale={1}
-        dashSize={2}
-        dashOffset={0}
-      />
-    </>
+    <group ref={markerRef}>
+      <mesh ref={meshRef} position={[0, 4, 0]}>
+        <sphereGeometry args={[2, 32, 32]} />
+        <meshStandardMaterial
+          color="#00ffff"
+          emissive="#00ffff"
+          emissiveIntensity={2}
+          transparent
+          opacity={0.8}
+        />
+      </mesh>
+      <pointLight color="#00ffff" intensity={3} distance={40} />
+    </group>
   );
 }
 
