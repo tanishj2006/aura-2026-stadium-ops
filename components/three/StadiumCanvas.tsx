@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { OrbitControls, Text } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
 // ─── Pitch ────────────────────────────────────────────────────────────────────
 function Pitch() {
@@ -250,50 +251,95 @@ function RoofAndPillars() {
   );
 }
 
-// ─── Gate Indicators ──────────────────────────────────────────────────────────
-function GateIndicators() {
-  const gates = [
-    { id: 'A', position: [0, 8, 77.5], rotation: [0, 0, 0], color: '#ef4444' }, // South
-    { id: 'B', position: [-77.5, 8, 0], rotation: [0, -Math.PI / 2, 0], color: '#3b82f6' }, // West
-    { id: 'C', position: [77.5, 8, 0], rotation: [0, Math.PI / 2, 0], color: '#10b981' }, // East
+// ─── Zone Markers ──────────────────────────────────────────────────────────────
+// These markers are the canonical ground-truth positions. The beacon and the AI
+// must reference these exact coordinates — do NOT change them independently.
+const ZONE_MARKERS = [
+  { label: 'Gate A', position: [0, 5, 90] as [number, number, number], color: '#ef4444' },
+  { label: 'Gate B (Crowd)', position: [90, 5, 0] as [number, number, number], color: '#f97316' },
+  { label: 'Gate C (Metro)', position: [0, 5, -90] as [number, number, number], color: '#22c55e' },
+  { label: 'Accessible', position: [-40, 16, -40] as [number, number, number], color: '#3b82f6' },
+];
+
+function Signboards() {
+  const boards = [
+    {
+      text: 'GATE A',
+      position: [0, 5, 85] as [number, number, number],
+      rotation: [0, 0, 0] as [number, number, number],
+      color: '#991b1b',
+    },
+    {
+      text: 'GATE B',
+      position: [85, 5, 0] as [number, number, number],
+      rotation: [0, Math.PI / 2, 0] as [number, number, number],
+      color: '#c2410c',
+    },
+    {
+      text: 'GATE C',
+      position: [0, 5, -85] as [number, number, number],
+      rotation: [0, Math.PI, 0] as [number, number, number],
+      color: '#166534',
+    },
   ];
 
   return (
     <group>
-      {gates.map((gate) => (
-        <group
-          key={gate.id}
-          position={new THREE.Vector3(...gate.position)}
-          rotation={new THREE.Euler(...gate.rotation)}
-        >
-          {/* Wall-integrated sign base */}
-          <mesh castShadow>
-            <boxGeometry args={[8, 6, 2]} />
-            <meshStandardMaterial color="#1e293b" />
+      {boards.map((b, i) => (
+        <group key={i} position={b.position} rotation={b.rotation}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[12, 4, 0.5]} />
+            <meshStandardMaterial color={b.color} roughness={0.5} />
           </mesh>
-          {/* Glowing panel */}
-          <mesh position={[0, 0, 1.1]}>
-            <boxGeometry args={[6, 4, 0.2]} />
-            <meshStandardMaterial
-              color={gate.color}
-              emissive={gate.color}
-              emissiveIntensity={0.8}
-            />
-          </mesh>
-
-          <pointLight color={gate.color} intensity={2} distance={40} position={[0, 0, 3]} />
-
           <Text
-            position={[0, 0, 1.3]}
-            fontSize={2.5}
+            position={[0, 0, 0.3]}
+            fontSize={1.8}
             color="#ffffff"
             anchorX="center"
             anchorY="middle"
             outlineWidth={0.1}
             outlineColor="#000000"
           >
-            Gate {gate.id}
+            {b.text}
           </Text>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function ZoneMarkers() {
+  return (
+    <group>
+      {ZONE_MARKERS.map((zone) => (
+        <group key={zone.label} position={zone.position}>
+          {/* Solid anchor box */}
+          <mesh castShadow>
+            <boxGeometry args={[2.5, 2, 2.5]} />
+            <meshStandardMaterial
+              color={zone.color}
+              emissive={zone.color}
+              emissiveIntensity={0.6}
+              roughness={0.3}
+              metalness={0.4}
+            />
+          </mesh>
+          {/* Glow halo */}
+          <pointLight color={zone.color} intensity={3} distance={20} />
+          {/* Label */}
+          {zone.label === 'Accessible' && (
+            <Text
+              position={[0, 3, 0]}
+              fontSize={1.2}
+              color="#ffffff"
+              anchorX="center"
+              anchorY="bottom"
+              outlineWidth={0.08}
+              outlineColor="#000000"
+            >
+              {zone.label}
+            </Text>
+          )}
         </group>
       ))}
     </group>
@@ -358,19 +404,59 @@ function Lighting() {
   );
 }
 
-// ─── Camera Controller ────────────────────────────────────────────────────────
-function CameraController({ targetCoords }: { targetCoords: [number, number, number] }) {
-  const { controls } = useThree();
+function CameraController({
+  targetCoords,
+  controlsRef,
+}: {
+  targetCoords: [number, number, number];
+  controlsRef: React.RefObject<OrbitControlsImpl | null>;
+}) {
+  const { camera } = useThree();
+  const lastTarget = useRef<[number, number, number] | null>(null);
+  const isTransitioning = useRef(false);
+
+  // If targetCoords changed, initiate transition
+  if (
+    lastTarget.current === null ||
+    lastTarget.current[0] !== targetCoords[0] ||
+    lastTarget.current[1] !== targetCoords[1] ||
+    lastTarget.current[2] !== targetCoords[2]
+  ) {
+    lastTarget.current = targetCoords;
+    isTransitioning.current = true;
+  }
+
   useFrame((_, delta) => {
-    if (controls) {
-      const orbitControls = controls as unknown as {
-        target: THREE.Vector3;
-        update: () => void;
-      };
-      orbitControls.target.lerp(new THREE.Vector3(...targetCoords), delta * 3);
-      orbitControls.update();
+    const controls = controlsRef.current;
+    if (!controls) return;
+
+    const targetVec = new THREE.Vector3(...targetCoords);
+    const currentTarget = controls.target as THREE.Vector3;
+    const distance = currentTarget.distanceTo(targetVec);
+
+    if (isTransitioning.current) {
+      if (distance > 0.1) {
+        // Lerp target
+        currentTarget.lerp(targetVec, delta * 3);
+
+        // Lerp camera position to offset angle
+        const desiredCamPos = new THREE.Vector3(
+          targetCoords[0] + 40,
+          targetCoords[1] + 30,
+          targetCoords[2] + 40,
+        );
+        camera.position.lerp(desiredCamPos, delta * 3);
+
+        controls.update();
+      } else {
+        // Close enough, snap and release control
+        currentTarget.copy(targetVec);
+        controls.update();
+        isTransitioning.current = false;
+      }
     }
   });
+
   return null;
 }
 
@@ -399,39 +485,41 @@ function HighlightMarker({ targetCoords }: { targetCoords: [number, number, numb
 
   return (
     <group ref={markerRef}>
-      <mesh ref={meshRef} position={[0, 4, 0]}>
-        <sphereGeometry args={[2, 32, 32]} />
+      {/* Beacon sphere sits exactly at the group origin — no Y offset */}
+      <mesh ref={meshRef}>
+        <sphereGeometry args={[1.5, 32, 32]} />
         <meshStandardMaterial
           color="#00ffff"
           emissive="#00ffff"
-          emissiveIntensity={2}
+          emissiveIntensity={3}
           transparent
-          opacity={0.8}
+          opacity={0.85}
         />
       </mesh>
-      <pointLight color="#00ffff" intensity={3} distance={40} />
+      <pointLight color="#00ffff" intensity={5} distance={30} />
     </group>
   );
 }
 
-// ─── Canvas Wrapper ───────────────────────────────────────────────────────────
 interface StadiumCanvasProps {
   targetCoords: [number, number, number];
 }
 
 export function StadiumCanvas({ targetCoords }: StadiumCanvasProps) {
-  // Clamp incoming values to prevent structural clipping or glitched camera interpolations
+  const controlsRef = useRef<OrbitControlsImpl>(null);
+
+  // Clamp coords to the outer perimeter / stands zone where markers live
   const clampedCoords: [number, number, number] = [
-    Math.max(-15, Math.min(15, targetCoords[0])),
-    0.5,
-    Math.max(-15, Math.min(15, targetCoords[2])),
+    Math.max(-95, Math.min(95, targetCoords[0])),
+    Math.max(0.5, Math.min(25, targetCoords[1])),
+    Math.max(-95, Math.min(95, targetCoords[2])),
   ];
 
   return (
     <Canvas
       shadows
       dpr={[1, 1.5]}
-      camera={{ position: [110, 90, 110], fov: 45, near: 1, far: 1000 }}
+      camera={{ position: [130, 100, 130], fov: 50, near: 1, far: 1000 }}
       aria-label="Interactive 3D stadium visualization"
       role="img"
       style={{ background: '#0f172a' }}
@@ -442,10 +530,11 @@ export function StadiumCanvas({ targetCoords }: StadiumCanvasProps) {
       <Stands />
       <ExteriorWall />
       <RoofAndPillars />
-      <GateIndicators />
+      <ZoneMarkers />
+      <Signboards />
 
       {/* Camera Controller */}
-      <CameraController targetCoords={clampedCoords} />
+      <CameraController targetCoords={clampedCoords} controlsRef={controlsRef} />
 
       {/* Target Marker */}
       <HighlightMarker targetCoords={clampedCoords} />
@@ -457,6 +546,8 @@ export function StadiumCanvas({ targetCoords }: StadiumCanvasProps) {
       </mesh>
 
       <OrbitControls
+        ref={controlsRef}
+        enableDamping
         enablePan={false}
         maxPolarAngle={Math.PI / 2.1}
         minDistance={60}

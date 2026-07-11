@@ -97,7 +97,7 @@ export default function DashboardPage() {
         Skip to 3D stadium view
       </a>
 
-      <main className="flex h-screen overflow-hidden bg-[#06060f]">
+      <main className="fixed inset-0 w-full h-screen overflow-hidden flex bg-[#06060f]">
         {/* ── Left: Chat panel ──────────────────────────────────────────── */}
         <section
           className="flex w-[380px] min-w-[300px] shrink-0 flex-col border-r border-white/[0.07] bg-[#0b0b18]"

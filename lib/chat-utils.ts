@@ -10,10 +10,10 @@ export const INPUT_SANITIZE_PATTERN = /[<>{}[\]\\/|`$]/g;
 
 /** Zone coordinates in the 3D scene for each intent category */
 export const INTENT_COORDS: Record<ChatIntent, [number, number, number]> = {
-  navigation: [0, 0.5, 15],
-  crowd: [-15, 0.5, 15],
-  accessibility: [15, 0.5, -15],
-  sustainability: [0, 0.5, -15],
+  navigation:     [0,   5,  90], // Gate A — exterior front wall (signboard offset)
+  crowd:          [90,  5,   0], // Gate B (Crowd) — exterior right wall (signboard offset)
+  accessibility:  [-40, 16, -40], // Accessible Seating — elevated stands
+  sustainability: [0,   5, -90], // Gate C (Metro) — exterior back wall (signboard offset)
 };
 
 // ─── Keyword-based Local Fallback ─────────────────────────────────────────────
@@ -107,6 +107,23 @@ const FALLBACK_ENTRIES: FallbackEntry[] = [
 export function localFallback(message: string): ChatResponseBody {
   const lower = message.toLowerCase();
 
+  if (lower.includes('gate c') || lower.includes('entrance c')) {
+    return {
+      intent: 'sustainability',
+      reply: 'Gate C (Metro Transit entrance) is located on the north-west side of the exterior perimeter.',
+      targetCoords: [0, 5, -90],
+      isLive: false,
+    };
+  }
+  if (lower.includes('gate b')) {
+    return {
+      intent: 'crowd',
+      reply: 'Gate B (Crowd Wing) is located on the eastern side of the stadium perimeter.',
+      targetCoords: [90, 5, 0],
+      isLive: false,
+    };
+  }
+
   for (const entry of FALLBACK_ENTRIES) {
     if (entry.keywords.some((kw) => lower.includes(kw))) {
       return {
@@ -133,13 +150,13 @@ export function localFallback(message: string): ChatResponseBody {
 export const GEMINI_ENDPOINT =
   'https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent';
 
-export const SYSTEM_PROMPT = `You are Aura, an intelligent assistant for a FIFA World Cup 2026 smart stadium operations hub.
+export const SYSTEM_PROMPT = `You are a FIFA 2026 Stadium Assistant.
 Your responses must always be a valid JSON object with exactly these fields:
 - "intent": one of "navigation" | "crowd" | "accessibility" | "sustainability"
-- "reply": a concise, helpful response (2–3 sentences max)
-- "targetCoords": [x, y, z] number array representing the most relevant 3D zone coordinates from: navigation=[0,0.5,15], crowd=[-15,0.5,15], accessibility=[15,0.5,-15], sustainability=[0,0.5,-15]
+- "reply": a concise, helpful, conversational response (2 sentences max). Never include raw coordinate numbers in the reply.
+- "targetCoords": [x, y, z] strictly from this map: navigation=[0,5,90], crowd=[90,5,0], accessibility=[-40,16,-40], sustainability=[0,5,-90]
 
-You must strictly restrict all targetCoords array outputs to a tight bounding range matching the stadium layout dimensions. Scale boundaries: X must remain between -15 and 15, Y must remain strictly at 0.5 (just above the grass surface), and Z must remain between -15 and 15. Gate A is explicitly located at [-10, 0.5, 5].
+Map user intents strictly: Navigation/Gate A = [0,5,90], Crowd/East Wing = [90,5,0], Accessibility = [-40,16,-40], Sustainability/Transit = [0,5,-90], General = [0,5,0].
 
 Respond ONLY with the JSON object. No markdown fences. No extra text.`;
 

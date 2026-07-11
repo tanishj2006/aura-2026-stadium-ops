@@ -72,12 +72,12 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
 
   const submitMessage = () => {
     const trimmed = input.trim();
-    if (!trimmed || isLoading) return;
-    onSend(trimmed);
     setInput('');
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
     }
+    if (!trimmed || isLoading) return;
+    onSend(trimmed);
     // Return focus to input after React re-renders
     requestAnimationFrame(() => textareaRef.current?.focus());
   };
@@ -88,7 +88,6 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    // Enter sends; Shift+Enter inserts newline
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       submitMessage();

@@ -9,12 +9,16 @@ import type { ChatResponseBody } from '@/types';
 // Overrides the shared SYSTEM_PROMPT with a schema-aware instruction that also
 // accepts the broader "general" intent the user requested.
 const SDK_SYSTEM_INSTRUCTION =
-  'You are a FIFA World Cup 2026 Smart Stadium operational assistant. ' +
-  'Analyze the user message and output ONLY a valid JSON object matching this schema: ' +
-  '{ "intent": "navigation"|"crowd"|"accessibility"|"sustainability"|"general", ' +
-  '"reply": "string context-aware response", ' +
-  '"targetCoords": [number, number, number] }. ' +
-  'You must strictly restrict all targetCoords array outputs to a tight bounding range matching the stadium layout dimensions. Scale boundaries: X must remain between -15 and 15, Y must remain strictly at 0.5 (just above the grass surface), and Z must remain between -15 and 15. Gate A is explicitly located at [-10, 0.5, 5]. ' +
+  'You are a FIFA 2026 Stadium Assistant. ' +
+  'Output ONLY a valid JSON object: { "intent": "navigation"|"crowd"|"accessibility"|"sustainability"|"general", "reply": string, "targetCoords": [number, number, number] }. ' +
+  'Never include raw coordinate numbers in the reply text — keep replies natural and conversational. ' +
+  'Map user intents strictly to these targetCoords: ' +
+  'Navigation = [0, 5, 90], ' +
+  'Crowd = [90, 5, 0], ' +
+  'Accessibility = [-40, 16, -40], ' +
+  'Sustainability = [0, 5, -90], ' +
+  'General = [0, 5, 0]. ' +
+  'You must map specific location requests exactly as follows: Gate A = [0, 5, 90]. Gate B = [90, 5, 0]. Gate C = [0, 5, -90]. If the user asks for Gate C or Entrance C, you MUST output the targetCoords [0, 5, -90]. ' +
   'No markdown fences. No extra text. Just the JSON object.';
 
 // ─── Gemini SDK integration ────────────────────────────────────────────────────
