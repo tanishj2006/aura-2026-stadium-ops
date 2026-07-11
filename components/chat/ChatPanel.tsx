@@ -95,7 +95,7 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
     }
   };
 
-  const lastAssistantMessage = [...messages].reverse().find(m => m.role === 'assistant');
+  const lastAssistantMessage = [...messages].reverse().find((m) => m.role === 'assistant');
   const isLive = lastAssistantMessage?.isLive;
 
   return (
@@ -103,13 +103,16 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
       <header className="flex items-center gap-3 px-4 py-3 border-b border-white/10 shrink-0">
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
         <h1 className="text-sm font-semibold text-white/90 tracking-wide">Aura Assistant</h1>
-        
         <div className="ml-auto flex items-center gap-2">
           {lastAssistantMessage && (
-            <span className={cn(
-              "text-[9px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider",
-              isLive ? "bg-indigo-500/20 text-indigo-300 border border-indigo-500/30" : "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-            )}>
+            <span
+              className={cn(
+                'text-[9px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider',
+                isLive
+                  ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
+                  : 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
+              )}
+            >
               {isLive ? 'System: Live Gemini 1.5' : 'System: Local Fallback Mode'}
             </span>
           )}
@@ -236,9 +239,9 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
           onSubmit={handleFormSubmit}
           aria-label="Send a message to Aura Assistant"
           className={cn(
-            'flex items-end gap-2 rounded-2xl p-3 transition-colors duration-200',
+            'flex items-center gap-2 rounded-2xl p-3 transition-colors duration-200',
             'bg-white/[0.04] border border-white/10',
-            'focus-within:border-indigo-500/50 focus-within:bg-white/[0.06]',
+            'focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 focus-within:bg-white/[0.06]',
           )}
         >
           {/* Visually hidden label — associates with textarea via htmlFor */}
@@ -262,8 +265,8 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
             aria-disabled={isLoading}
             aria-multiline="true"
             className={cn(
-              'flex-1 bg-transparent text-sm text-white placeholder-white/25 resize-none outline-none',
-              'min-h-[24px] py-0.5 transition-opacity',
+              'flex-1 bg-transparent text-sm text-white placeholder-white/25 resize-none outline-none focus:outline-none focus:ring-0 focus-visible:ring-0',
+              'min-h-[24px] py-1 my-auto transition-opacity',
               isLoading && 'opacity-50 cursor-not-allowed',
             )}
           />
