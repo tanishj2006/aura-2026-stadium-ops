@@ -101,10 +101,15 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   intent?: ChatIntent;
+  isLive?: boolean;
 }
 
 export interface ApiChatResponse {
   intent: ChatIntent;
   reply: string;
   targetCoords: [number, number, number];
+  isLive: boolean;
 }
+
+export type ChatResponseBody = ApiChatResponse;
+
