@@ -7,13 +7,20 @@
  */
 
 import { useEffect, useMemo, useRef } from 'react';
-import { OrbitControls, Text } from '@react-three/drei';
-import { Canvas, useFrame } from '@react-three/fiber';
+
+import { OrbitControls, Text, Line } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 // ─── Pitch ────────────────────────────────────────────────────────────────────
 function Pitch() {
-  const Goal = ({ position, rotation }: { position: [number, number, number], rotation: [number, number, number] }) => (
+  const Goal = ({
+    position,
+    rotation,
+  }: {
+    position: [number, number, number];
+    rotation: [number, number, number];
+  }) => (
     <group position={position} rotation={new THREE.Euler(...rotation)}>
       {/* Left post */}
       <mesh position={[-3.66, 1.22, -22.5]} castShadow>
@@ -52,7 +59,6 @@ function Pitch() {
         <ringGeometry args={[9.15, 9.65, 64]} />
         <meshStandardMaterial color="#ffffff" />
       </mesh>
-      
       {/* Center dot */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
         <circleGeometry args={[0.4, 32]} />
@@ -73,7 +79,7 @@ function Stands() {
 
     const tiers = [
       { startRadius: 38, endRadius: 55, startY: 0, endY: 10, rows: 20 },
-      { startRadius: 60, endRadius: 75, startY: 10, endY: 25, rows: 20 }
+      { startRadius: 60, endRadius: 75, startY: 10, endY: 25, rows: 20 },
     ];
 
     tiers.forEach((tier) => {
@@ -83,17 +89,17 @@ function Stands() {
       for (let row = 0; row < tier.rows; row++) {
         const currentRadius = tier.startRadius + row * radiusStep;
         const currentY = tier.startY + row * yStep;
-        
+
         const circumference = 2 * Math.PI * currentRadius;
         const seatsInRow = Math.floor(circumference / 1.2);
 
         for (let s = 0; s < seatsInRow; s++) {
           const angle = (s / seatsInRow) * Math.PI * 2;
-          
+
           // Gap for entrances/aisles
           const aisleWidth = 0.05;
           const distToAisle1 = Math.abs((angle % (Math.PI / 2)) - 0);
-          const distToAisle2 = Math.abs((angle % (Math.PI / 2)) - (Math.PI / 2));
+          const distToAisle2 = Math.abs((angle % (Math.PI / 2)) - Math.PI / 2);
           if (distToAisle1 < aisleWidth || distToAisle2 < aisleWidth) continue;
 
           const x = Math.cos(angle) * currentRadius;
@@ -103,9 +109,9 @@ function Stands() {
           const seatAngle = Math.atan(pitch);
 
           dummy.position.set(x, currentY + 0.5, z);
-          dummy.rotation.set(0, -angle + Math.PI / 2, 0); 
+          dummy.rotation.set(0, -angle + Math.PI / 2, 0);
           dummy.rotateX(seatAngle);
-          
+
           dummy.scale.set(0.6, 0.6, 0.6);
           dummy.updateMatrix();
           transforms.push(dummy.matrix.clone());
@@ -134,7 +140,7 @@ function Stands() {
         <cylinderGeometry args={[54, 38, 10, 64, 1, true]} />
         <meshStandardMaterial color="#1f2937" side={THREE.DoubleSide} roughness={0.9} />
       </mesh>
-      
+
       {/* Mid Level Concourse */}
       <mesh position={[0, 10, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <ringGeometry args={[54, 60, 64]} />
@@ -170,17 +176,31 @@ function ExteriorWall() {
         <cylinderGeometry args={[77, 77, 28, 64, 1, true]} />
         <meshStandardMaterial color="#334155" side={THREE.DoubleSide} roughness={0.9} />
       </mesh>
-      
+
       {/* Window Band 1 (Lower) */}
       <mesh position={[0, -5, 0]}>
         <cylinderGeometry args={[77.1, 77.1, 2, 64, 1, true]} />
-        <meshStandardMaterial color="#0f172a" transparent opacity={0.8} metalness={0.8} roughness={0.2} side={THREE.DoubleSide} />
+        <meshStandardMaterial
+          color="#0f172a"
+          transparent
+          opacity={0.8}
+          metalness={0.8}
+          roughness={0.2}
+          side={THREE.DoubleSide}
+        />
       </mesh>
 
       {/* Window Band 2 (Upper) */}
       <mesh position={[0, 5, 0]}>
         <cylinderGeometry args={[77.1, 77.1, 3, 64, 1, true]} />
-        <meshStandardMaterial color="#0f172a" transparent opacity={0.8} metalness={0.8} roughness={0.2} side={THREE.DoubleSide} />
+        <meshStandardMaterial
+          color="#0f172a"
+          transparent
+          opacity={0.8}
+          metalness={0.8}
+          roughness={0.2}
+          side={THREE.DoubleSide}
+        />
       </mesh>
     </group>
   );
@@ -193,15 +213,20 @@ function RoofAndPillars() {
       {/* Roof Ring */}
       <mesh position={[0, 28, 0]} castShadow receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[50, 80, 64]} />
-        <meshStandardMaterial color="#f8fafc" side={THREE.DoubleSide} roughness={0.3} metalness={0.1} />
+        <meshStandardMaterial
+          color="#f8fafc"
+          side={THREE.DoubleSide}
+          roughness={0.3}
+          metalness={0.1}
+        />
       </mesh>
-      
+
       {/* Inner Roof Lip */}
       <mesh position={[0, 27.5, 0]} castShadow>
         <cylinderGeometry args={[50, 50, 1, 64, 1, true]} />
         <meshStandardMaterial color="#e2e8f0" side={THREE.DoubleSide} />
       </mesh>
-      
+
       {/* Outer Roof Lip */}
       <mesh position={[0, 27.5, 0]} castShadow>
         <cylinderGeometry args={[80, 80, 1, 64, 1, true]} />
@@ -236,7 +261,11 @@ function GateIndicators() {
   return (
     <group>
       {gates.map((gate) => (
-        <group key={gate.id} position={new THREE.Vector3(...gate.position)} rotation={new THREE.Euler(...gate.rotation)}>
+        <group
+          key={gate.id}
+          position={new THREE.Vector3(...gate.position)}
+          rotation={new THREE.Euler(...gate.rotation)}
+        >
           {/* Wall-integrated sign base */}
           <mesh castShadow>
             <boxGeometry args={[8, 6, 2]} />
@@ -244,12 +273,16 @@ function GateIndicators() {
           </mesh>
           {/* Glowing panel */}
           <mesh position={[0, 0, 1.1]}>
-             <boxGeometry args={[6, 4, 0.2]} />
-             <meshStandardMaterial color={gate.color} emissive={gate.color} emissiveIntensity={0.8} />
+            <boxGeometry args={[6, 4, 0.2]} />
+            <meshStandardMaterial
+              color={gate.color}
+              emissive={gate.color}
+              emissiveIntensity={0.8}
+            />
           </mesh>
-          
+
           <pointLight color={gate.color} intensity={2} distance={40} position={[0, 0, 3]} />
-          
+
           <Text
             position={[0, 0, 1.3]}
             fontSize={2.5}
@@ -272,12 +305,40 @@ function Lighting() {
   return (
     <>
       <ambientLight intensity={0.9} color="#e2e8f0" />
-      
+
       {/* Stadium Floodlights near the roof */}
-      <spotLight position={[45, 27, 45]} angle={0.8} penumbra={0.5} intensity={3} color="#ffffff" castShadow />
-      <spotLight position={[-45, 27, 45]} angle={0.8} penumbra={0.5} intensity={3} color="#ffffff" castShadow />
-      <spotLight position={[45, 27, -45]} angle={0.8} penumbra={0.5} intensity={3} color="#ffffff" castShadow />
-      <spotLight position={[-45, 27, -45]} angle={0.8} penumbra={0.5} intensity={3} color="#ffffff" castShadow />
+      <spotLight
+        position={[45, 27, 45]}
+        angle={0.8}
+        penumbra={0.5}
+        intensity={3}
+        color="#ffffff"
+        castShadow
+      />
+      <spotLight
+        position={[-45, 27, 45]}
+        angle={0.8}
+        penumbra={0.5}
+        intensity={3}
+        color="#ffffff"
+        castShadow
+      />
+      <spotLight
+        position={[45, 27, -45]}
+        angle={0.8}
+        penumbra={0.5}
+        intensity={3}
+        color="#ffffff"
+        castShadow
+      />
+      <spotLight
+        position={[-45, 27, -45]}
+        angle={0.8}
+        penumbra={0.5}
+        intensity={3}
+        color="#ffffff"
+        castShadow
+      />
 
       <directionalLight
         position={[60, 100, 40]}
@@ -292,35 +353,84 @@ function Lighting() {
         shadow-camera-far={250}
         shadow-bias={-0.0005}
       />
-      <directionalLight
-        position={[-60, 80, -40]}
-        intensity={0.4}
-        color="#94a3b8"
-      />
+      <directionalLight position={[-60, 80, -40]} intensity={0.4} color="#94a3b8" />
     </>
   );
+}
+
+// ─── Camera Controller ────────────────────────────────────────────────────────
+function CameraController({ targetCoords }: { targetCoords: [number, number, number] }) {
+  const { controls } = useThree();
+  useFrame((_, delta) => {
+    if (controls) {
+      const orbitControls = controls as unknown as {
+        target: THREE.Vector3;
+        update: () => void;
+      };
+      orbitControls.target.lerp(new THREE.Vector3(...targetCoords), delta * 3);
+      orbitControls.update();
+    }
+  });
+  return null;
 }
 
 // ─── Highlight Marker ─────────────────────────────────────────────────────────
 function HighlightMarker({ targetCoords }: { targetCoords: [number, number, number] }) {
   const current = useRef(new THREE.Vector3(...targetCoords));
   const markerRef = useRef<THREE.Group>(null);
+  const meshRef = useRef<THREE.Mesh>(null);
+  const lineRef = useRef<THREE.Line | null>(null);
 
-  useFrame((_, delta) => {
-    current.current.lerp(new THREE.Vector3(...targetCoords), delta * 4);
+  useFrame((state, delta) => {
+    const target = new THREE.Vector3(...targetCoords);
+    current.current.lerp(target, delta * 4);
     if (markerRef.current) {
       markerRef.current.position.copy(current.current);
+    }
+
+    // Pulsate scale and opacity
+    if (meshRef.current) {
+      const pulse = 1 + Math.sin(state.clock.elapsedTime * 6) * 0.25;
+      meshRef.current.scale.set(pulse, pulse, pulse);
+      const material = meshRef.current.material as THREE.MeshStandardMaterial;
+      material.opacity = 0.5 + Math.sin(state.clock.elapsedTime * 6) * 0.5;
+    }
+
+    if (lineRef.current?.material) {
+      const material = lineRef.current.material as unknown as { dashOffset: number };
+      material.dashOffset -= delta * 5;
     }
   });
 
   return (
-    <group ref={markerRef}>
-      <mesh position={[0, 4, 0]}>
-        <icosahedronGeometry args={[1.5, 1]} />
-        <meshStandardMaterial color="#f59e0b" emissive="#f59e0b" emissiveIntensity={1} />
-      </mesh>
-      <pointLight color="#f59e0b" intensity={2} distance={20} />
-    </group>
+    <>
+      <group ref={markerRef}>
+        <mesh ref={meshRef} position={[0, 4, 0]}>
+          <sphereGeometry args={[2, 32, 32]} />
+          <meshStandardMaterial
+            color="#00ffff"
+            emissive="#00ffff"
+            emissiveIntensity={2}
+            transparent
+            opacity={0.8}
+          />
+        </mesh>
+        <pointLight color="#00ffff" intensity={3} distance={40} />
+      </group>
+
+      {/* Path Line */}
+      <Line
+        // @ts-expect-error - lineRef is THREE.Line | null but ref expects Line2 | LineSegments2 | null
+        ref={lineRef}
+        points={[[0, 0, 0], targetCoords]}
+        color="#00ffff"
+        lineWidth={3}
+        dashed={true}
+        dashScale={1}
+        dashSize={2}
+        dashOffset={0}
+      />
+    </>
   );
 }
 
@@ -346,10 +456,13 @@ export function StadiumCanvas({ targetCoords }: StadiumCanvasProps) {
       <ExteriorWall />
       <RoofAndPillars />
       <GateIndicators />
-      
+
+      {/* Camera Controller */}
+      <CameraController targetCoords={targetCoords} />
+
       {/* Target Marker */}
       <HighlightMarker targetCoords={targetCoords} />
-      
+
       {/* Ground plane outside stadium */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.1, 0]} receiveShadow>
         <planeGeometry args={[500, 500]} />
