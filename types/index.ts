@@ -104,12 +104,12 @@ export interface ChatMessage {
   isLive?: boolean;
 }
 
-export interface ApiChatResponse {
+export interface AIResponse {
   intent: ChatIntent;
   reply: string;
   targetCoords: [number, number, number];
   isLive: boolean;
 }
 
-export type ChatResponseBody = ApiChatResponse;
-
+// Kept for backward compatibility if needed, but AIResponse is preferred
+export type ChatResponseBody = AIResponse;

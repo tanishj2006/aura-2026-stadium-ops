@@ -2,7 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { localFallback, parseGeminiOutput, sanitizeMessage } from '@/lib/chat-utils';
-import type { ChatResponseBody } from '@/types';
+import type { AIResponse } from '@/types';
 
 // ─── System instruction ────────────────────────────────────────────────────────
 //
@@ -28,7 +28,7 @@ const SDK_SYSTEM_INSTRUCTION =
  * Retries after a 1.5 s pause on 503 (model overloaded). Any other error or a
  * final-attempt failure is re-thrown so the route can fall back gracefully.
  */
-async function callGeminiSdk(apiKey: string, message: string): Promise<ChatResponseBody> {
+async function callGeminiSdk(apiKey: string, message: string): Promise<AIResponse> {
   const ai = new GoogleGenAI({ apiKey });
 
   let attempts = 3;
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   // 3. Hybrid: SDK if key present, else local fallback
   const apiKey = process.env.GEMINI_API_KEY;
   // console.log('=== API Key Present: ', !!apiKey);
-  let result: ChatResponseBody;
+  let result: AIResponse;
 
   if (apiKey && apiKey.trim().length > 0) {
     try {

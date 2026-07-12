@@ -34,17 +34,24 @@ import {
   parseGeminiOutput,
   sanitizeMessage,
 } from '@/lib/chat-utils';
-import type { ChatResponseBody } from '@/types';
+import type { AIResponse } from '@/types';
 
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+let mockIpCounter = 0;
+
 /** Creates a minimal mock NextRequest with a JSON body */
 function mockRequest(body: unknown, malformed = false): NextRequest {
+  const ip = `127.0.0.${++mockIpCounter}`;
   return {
     json: malformed
       ? () => Promise.reject(new SyntaxError('Bad JSON'))
       : () => Promise.resolve(body),
+    headers: {
+      get: (key: string) => (key === 'x-forwarded-for' ? ip : null),
+    },
+    ip: ip,
   } as unknown as NextRequest;
 }
 
@@ -117,7 +124,7 @@ describe('localFallback', () => {
   it('returns navigation intent for "gate" keyword', () => {
     const res = localFallback('Where is the gate?');
     expect(res.intent).toBe('navigation');
-    expect(res.targetCoords).toEqual([0, 0, 60]);
+    expect(res.targetCoords).toEqual([0, 5, 90]);
   });
 
   it('returns navigation intent for "where" keyword', () => {
@@ -131,7 +138,7 @@ describe('localFallback', () => {
   it('returns crowd intent for "crowded" keyword', () => {
     const res = localFallback('Is it busy near East Wing?');
     expect(res.intent).toBe('crowd');
-    expect(res.targetCoords).toEqual([-40, 0, 20]);
+    expect(res.targetCoords).toEqual([90, 5, 0]);
   });
 
   it('returns crowd intent for "capacity" keyword', () => {
@@ -145,7 +152,7 @@ describe('localFallback', () => {
   it('returns accessibility intent for "wheelchair" keyword', () => {
     const res = localFallback('wheelchair access please');
     expect(res.intent).toBe('accessibility');
-    expect(res.targetCoords).toEqual([40, 0, -20]);
+    expect(res.targetCoords).toEqual([-40, 16, -40]);
   });
 
   it('returns accessibility intent for "elevator" keyword', () => {
@@ -160,7 +167,7 @@ describe('localFallback', () => {
   it('returns sustainability intent for "solar" keyword', () => {
     const res = localFallback('tell me about solar panels');
     expect(res.intent).toBe('sustainability');
-    expect(res.targetCoords).toEqual([0, 0, -60]);
+    expect(res.targetCoords).toEqual([0, 5, -90]);
   });
 
   it('returns sustainability intent for "carbon" keyword', () => {
@@ -174,7 +181,7 @@ describe('localFallback', () => {
   it('returns navigation as default for unrecognised messages', () => {
     const res = localFallback('xyz123 random nonsense');
     expect(res.intent).toBe('navigation');
-    expect(res.targetCoords).toEqual([0, 0, 60]);
+    expect(res.targetCoords).toEqual([0, 5, 90]);
   });
 
   it('is case-insensitive', () => {
@@ -196,6 +203,18 @@ describe('localFallback', () => {
       res.targetCoords.forEach((c) => expect(typeof c).toBe('number'));
     });
   });
+
+  it('returns sustainability intent for uppercase "GATE C" keyword', () => {
+    const res = localFallback('I want to go to GATE C');
+    expect(res.intent).toBe('sustainability');
+    expect(res.targetCoords).toEqual([0, 5, -90]);
+  });
+
+  it('returns sustainability intent for conversational "which way to gate c?" keyword', () => {
+    const res = localFallback('which way to gate c?');
+    expect(res.intent).toBe('sustainability');
+    expect(res.targetCoords).toEqual([0, 5, -90]);
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -203,10 +222,10 @@ describe('localFallback', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('parseGeminiOutput', () => {
-  const validPayload: ChatResponseBody = {
+  const validPayload: AIResponse = {
     intent: 'crowd',
     reply: 'It is very busy in the East wing.',
-    targetCoords: [-40, 0, 20],
+    targetCoords: [90, 5, 0],
     isLive: true,
   };
 
@@ -301,7 +320,7 @@ describe('POST /api/chat', () => {
       expect.objectContaining({
         intent: 'navigation',
         reply: expect.any(String),
-        targetCoords: [0, 0, 60],
+        targetCoords: [0, 5, 90],
       }),
       expect.objectContaining({ status: 200 }),
     );

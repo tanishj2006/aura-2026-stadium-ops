@@ -1,4 +1,4 @@
-import type { ChatIntent, ChatResponseBody } from '@/types';
+import type { ChatIntent, AIResponse } from '@/types';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -104,7 +104,7 @@ const FALLBACK_ENTRIES: FallbackEntry[] = [
  *
  * Exported for unit testing.
  */
-export function localFallback(message: string): ChatResponseBody {
+export function localFallback(message: string): AIResponse {
   const lower = message.toLowerCase();
 
   if (lower.includes('gate c') || lower.includes('entrance c')) {
@@ -167,7 +167,7 @@ Respond ONLY with the JSON object. No markdown fences. No extra text.`;
  *
  * Exported for unit testing.
  */
-export function parseGeminiOutput(raw: string, message: string): ChatResponseBody {
+export function parseGeminiOutput(raw: string, message: string): AIResponse {
   const VALID_INTENTS = new Set<ChatIntent>([
     'navigation',
     'crowd',

@@ -15,7 +15,7 @@
 
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import type { ChatMessage } from '@/types';
@@ -42,6 +42,10 @@ const assistantMsgNoIntent: ChatMessage = {
 };
 
 // ── Setup / teardown ─────────────────────────────────────────────────────────
+
+beforeAll(() => {
+  Element.prototype.scrollTo = () => {};
+});
 
 afterEach(() => {
   cleanup();

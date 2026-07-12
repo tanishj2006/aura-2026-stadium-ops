@@ -13,6 +13,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 
+import { SIGNBOARDS, STAND_TIERS, ZONE_MARKERS } from '@/lib/constants';
+
 // ─── Pitch ────────────────────────────────────────────────────────────────────
 function Pitch() {
   const Goal = ({
@@ -78,12 +80,7 @@ function Stands() {
     const dummy = new THREE.Object3D();
     const transforms: THREE.Matrix4[] = [];
 
-    const tiers = [
-      { startRadius: 38, endRadius: 55, startY: 0, endY: 10, rows: 20 },
-      { startRadius: 60, endRadius: 75, startY: 10, endY: 25, rows: 20 },
-    ];
-
-    tiers.forEach((tier) => {
+    STAND_TIERS.forEach((tier) => {
       const radiusStep = (tier.endRadius - tier.startRadius) / tier.rows;
       const yStep = (tier.endY - tier.startY) / tier.rows;
 
@@ -252,40 +249,11 @@ function RoofAndPillars() {
 }
 
 // ─── Zone Markers ──────────────────────────────────────────────────────────────
-// These markers are the canonical ground-truth positions. The beacon and the AI
-// must reference these exact coordinates — do NOT change them independently.
-const ZONE_MARKERS = [
-  { label: 'Gate A', position: [0, 5, 90] as [number, number, number], color: '#ef4444' },
-  { label: 'Gate B (Crowd)', position: [90, 5, 0] as [number, number, number], color: '#f97316' },
-  { label: 'Gate C (Metro)', position: [0, 5, -90] as [number, number, number], color: '#22c55e' },
-  { label: 'Accessible', position: [-40, 16, -40] as [number, number, number], color: '#3b82f6' },
-];
 
 function Signboards() {
-  const boards = [
-    {
-      text: 'GATE A',
-      position: [0, 5, 85] as [number, number, number],
-      rotation: [0, 0, 0] as [number, number, number],
-      color: '#991b1b',
-    },
-    {
-      text: 'GATE B',
-      position: [85, 5, 0] as [number, number, number],
-      rotation: [0, Math.PI / 2, 0] as [number, number, number],
-      color: '#c2410c',
-    },
-    {
-      text: 'GATE C',
-      position: [0, 5, -85] as [number, number, number],
-      rotation: [0, Math.PI, 0] as [number, number, number],
-      color: '#166534',
-    },
-  ];
-
   return (
     <group>
-      {boards.map((b, i) => (
+      {SIGNBOARDS.map((b, i) => (
         <group key={i} position={b.position} rotation={b.rotation}>
           <mesh castShadow receiveShadow>
             <boxGeometry args={[12, 4, 0.5]} />
