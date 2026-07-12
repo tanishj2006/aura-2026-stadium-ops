@@ -10,10 +10,10 @@ export const INPUT_SANITIZE_PATTERN = /[<>{}[\]\\/|`$]/g;
 
 /** Zone coordinates in the 3D scene for each intent category */
 export const INTENT_COORDS: Record<ChatIntent, [number, number, number]> = {
-  navigation:     [0,   5,  90], // Gate A — exterior front wall (signboard offset)
-  crowd:          [90,  5,   0], // Gate B (Crowd) — exterior right wall (signboard offset)
-  accessibility:  [-40, 16, -40], // Accessible Seating — elevated stands
-  sustainability: [0,   5, -90], // Gate C (Metro) — exterior back wall (signboard offset)
+  navigation: [0, 5, 90], // Gate A — exterior front wall (signboard offset)
+  crowd: [90, 5, 0], // Gate B (Crowd) — exterior right wall (signboard offset)
+  accessibility: [-40, 16, -40], // Accessible Seating — elevated stands
+  sustainability: [0, 5, -90], // Gate C (Metro) — exterior back wall (signboard offset)
 };
 
 // ─── Keyword-based Local Fallback ─────────────────────────────────────────────
@@ -110,7 +110,8 @@ export function localFallback(message: string): ChatResponseBody {
   if (lower.includes('gate c') || lower.includes('entrance c')) {
     return {
       intent: 'sustainability',
-      reply: 'Gate C (Metro Transit entrance) is located on the north-west side of the exterior perimeter.',
+      reply:
+        'Gate C (Metro Transit entrance) is located on the north-west side of the exterior perimeter.',
       targetCoords: [0, 5, -90],
       isLive: false,
     };
