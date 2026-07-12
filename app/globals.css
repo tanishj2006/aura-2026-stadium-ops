@@ -26,9 +26,8 @@
   }
 
   body {
-    @apply bg-surface text-white antialiased;
+    @apply h-screen w-screen overflow-hidden bg-[#0B1021] m-0 p-0 text-white antialiased;
     font-feature-settings: 'rlig' 1, 'calt' 1;
-    background-color: rgb(var(--background));
   }
 
   /* Focus rings: only show for keyboard navigation */

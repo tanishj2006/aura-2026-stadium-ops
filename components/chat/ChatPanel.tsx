@@ -53,13 +53,18 @@ interface ChatPanelProps {
 
 export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelProps) {
   const [input, setInput] = useState('');
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isEmpty = messages.length === 0 && !isLoading;
 
   /** Scroll log to bottom whenever messages or loading state changes */
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({
+        top: scrollContainerRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
+    }
   }, [messages, isLoading]);
 
   /** Auto-grow textarea up to 96px */
@@ -98,7 +103,7 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
   const isLive = lastAssistantMessage?.isLive;
 
   return (
-    <div className={cn('flex flex-col h-full', className)}>
+    <div className={cn('flex flex-col h-full w-full', className)}>
       <header className="flex items-center gap-3 px-4 py-3 border-b border-white/10 shrink-0">
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
         <h1 className="text-sm font-semibold text-white/90 tracking-wide">Aura Assistant</h1>
@@ -127,12 +132,13 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
         aria-relevant="additions" ensures only new messages are announced
       */}
       <div
+        ref={scrollContainerRef}
         role="log"
         aria-label="Chat conversation with Aura Assistant"
         aria-live="polite"
         aria-atomic="false"
         aria-relevant="additions"
-        className="flex-1 overflow-y-auto px-4 py-4 space-y-4"
+        className="flex-1 overflow-y-auto p-4 space-y-4"
       >
         {/* Empty state with quick prompts */}
         {isEmpty && (
@@ -226,13 +232,10 @@ export function ChatPanel({ messages, isLoading, onSend, className }: ChatPanelP
             </div>
           </div>
         )}
-
-        {/* Scroll anchor */}
-        <div ref={messagesEndRef} aria-hidden="true" />
       </div>
 
       {/* ── Input form ─────────────────────────────────────────────────── */}
-      <div className="px-4 pb-4 pt-2 shrink-0">
+      <div className="shrink-0 p-4 border-t border-white/10">
         {/* Error role="alert" would be inserted here for API errors if needed */}
         <form
           onSubmit={handleFormSubmit}
