@@ -12,7 +12,7 @@ import { useCallback, useState } from 'react';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 
 import { generateId } from '@/lib/utils';
-import type { ApiChatResponse, ChatMessage } from '@/types';
+import type { AIResponse, ChatMessage } from '@/types';
 
 // ─── Dynamic import prevents Three.js from running during SSR ─────────────────
 
@@ -42,7 +42,7 @@ export default function DashboardPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [targetCoords, setTargetCoords] = useState<[number, number, number]>(DEFAULT_TARGET);
-  const [activeIntent, setActiveIntent] = useState<ApiChatResponse['intent'] | null>(null);
+  const [activeIntent, setActiveIntent] = useState<AIResponse['intent'] | null>(null);
 
   const handleSend = useCallback(async (message: string) => {
     // Optimistic: append user message immediately
@@ -58,7 +58,7 @@ export default function DashboardPage() {
 
       if (!res.ok) throw new Error('Non-OK response');
 
-      const data = (await res.json()) as ApiChatResponse;
+      const data = (await res.json()) as AIResponse;
 
       setMessages((prev) => [
         ...prev,

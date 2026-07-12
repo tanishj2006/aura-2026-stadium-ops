@@ -8,6 +8,8 @@ export const STAND_TIERS = [
   { startRadius: 60, endRadius: 75, startY: 10, endY: 25, rows: 20 },
 ];
 
+export const SENSOR_REFRESH_INTERVAL = 5000;
+
 export const ZONE_MARKERS = [
   { label: 'Gate A', position: [0, 5, 90] as [number, number, number], color: '#ef4444' },
   { label: 'Gate B (Crowd)', position: [90, 5, 0] as [number, number, number], color: '#f97316' },
