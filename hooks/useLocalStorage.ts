@@ -24,7 +24,7 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T)
         setStoredValue(JSON.parse(item) as T);
       }
     } catch (err) {
-      console.warn(`useLocalStorage: failed to read key "${key}"`, err);
+      throw err instanceof Error ? err : new Error(String(err));
     }
   }, [key]);
 
@@ -34,7 +34,7 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T)
         setStoredValue(value);
         window.localStorage.setItem(key, JSON.stringify(value));
       } catch (err) {
-        console.warn(`useLocalStorage: failed to write key "${key}"`, err);
+        throw err instanceof Error ? err : new Error(String(err));
       }
     },
     [key],

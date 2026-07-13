@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import { type NextRequest, NextResponse } from 'next/server';
 
 import { localFallback, parseGeminiOutput, sanitizeMessage } from '@/lib/chat-utils';
+import { checkRateLimit } from '@/lib/rate-limit';
 import type { AIResponse } from '@/types';
 
 // ─── System instruction ────────────────────────────────────────────────────────
@@ -58,7 +59,6 @@ async function callGeminiSdk(apiKey: string, message: string): Promise<AIRespons
 
       // 503 = model overloaded — wait and retry if we still have attempts left
       if (status === 503 && attempts > 0) {
-        console.warn(`Gemini busy (503). Retrying... (${attempts} left)`);
         await new Promise<void>((resolve) => setTimeout(resolve, 1500));
         continue;
       }
@@ -71,33 +71,23 @@ async function callGeminiSdk(apiKey: string, message: string): Promise<AIRespons
   throw new Error('Gemini: failed after all retry attempts');
 }
 
-// ─── Rate Limiter ─────────────────────────────────────────────────────────────
-
-const rateLimitMap = new Map<string, number[]>();
-const RATE_LIMIT = 5;
-const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-
 // ─── Route Handler ────────────────────────────────────────────────────────────
 
+/**
+ * Handles POST requests to the /api/chat endpoint.
+ * Implements rate limiting, input sanitization, and calls the Gemini SDK.
+ * Falls back to local processing if the SDK fails or is unavailable.
+ *
+ * @param request - The incoming Next.js API request
+ * @returns A JSON response containing the AI intent, reply, and coordinates
+ */
 export async function POST(request: NextRequest): Promise<NextResponse> {
   // 0. Rate Limiting
   const ip = request.headers.get('x-forwarded-for') ?? request.ip ?? 'unknown';
-  const now = Date.now();
 
-  if (ip !== 'unknown') {
-    const timestamps = rateLimitMap.get(ip) ?? [];
-    const windowStart = now - RATE_LIMIT_WINDOW_MS;
-    const recentTimestamps = timestamps.filter((ts) => ts > windowStart);
-
-    if (recentTimestamps.length >= RATE_LIMIT) {
-      return NextResponse.json(
-        { error: 'Too many requests. Please slow down operational queries.' },
-        { status: 429 },
-      );
-    }
-
-    recentTimestamps.push(now);
-    rateLimitMap.set(ip, recentTimestamps);
+  const rateLimitResponse = checkRateLimit(ip);
+  if (rateLimitResponse) {
+    return rateLimitResponse;
   }
 
   // 1. Parse body
@@ -120,14 +110,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   // 3. Hybrid: SDK if key present, else local fallback
   const apiKey = process.env.GEMINI_API_KEY;
-  // console.log('=== API Key Present: ', !!apiKey);
+
   let result: AIResponse;
 
   if (apiKey && apiKey.trim().length > 0) {
     try {
       result = await callGeminiSdk(apiKey, sanitizedMessage);
-    } catch (error) {
-      console.error('Gemini Live Error:', error);
+    } catch {
       // Fall back gracefully — never expose SDK error details to the client
       result = localFallback(sanitizedMessage);
     }
@@ -145,6 +134,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 }
 
 // Disallow all other HTTP methods explicitly
+/**
+ * Handles GET requests to explicitly disallow them.
+ * @returns A 405 Method Not Allowed response.
+ */
 export function GET(): NextResponse {
   return NextResponse.json({ error: 'Method not allowed' }, { status: 405 });
 }

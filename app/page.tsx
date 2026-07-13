@@ -38,12 +38,24 @@ const DEFAULT_TARGET: [number, number, number] = [0, 0, 60];
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
+/**
+ * Main Dashboard component that renders the split-screen interface.
+ * Left side: AI Assistant chat panel
+ * Right side: 3D interactive stadium canvas
+ * @returns {JSX.Element} The rendered dashboard page
+ */
 export default function DashboardPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [targetCoords, setTargetCoords] = useState<[number, number, number]>(DEFAULT_TARGET);
   const [activeIntent, setActiveIntent] = useState<AIResponse['intent'] | null>(null);
 
+  /**
+   * Handles sending a user message to the AI backend and updating the UI
+   * with optimistic UI updates and error handling.
+   *
+   * @param {string} message - The user's input string
+   */
   const handleSend = useCallback(async (message: string) => {
     // Optimistic: append user message immediately
     setMessages((prev) => [...prev, { id: generateId('msg'), role: 'user', content: message }]);
